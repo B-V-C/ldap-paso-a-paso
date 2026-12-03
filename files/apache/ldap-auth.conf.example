@@ -1,0 +1,15 @@
+# Copia de /etc/apache2/conf-available/ldap-auth.conf de la máquina negocio.
+# La contraseña real de ldap-reader no se sube al repositorio:
+# hay que sustituir CONTRASEÑA_DE_LDAP_READER al copiarlo al servidor.
+# Solo para pruebas
+<Location "/privado">
+    AuthType Basic
+    AuthName "Acceso LDAP"
+    AuthBasicProvider ldap
+    AuthLDAPURL "ldap://192.168.57.8:389/ou=Usuarios,dc=borja,dc=test?uid?sub?(objectClass=inetOrgPerson)"
+    AuthLDAPBindDN "cn=ldap-reader,dc=borja,dc=test"
+    AuthLDAPBindPassword "CONTRASEÑA_DE_LDAP_READER"
+    AuthLDAPGroupAttribute memberUid
+    AuthLDAPGroupAttributeIsDN off
+    Require ldap-group cn=webusers,ou=Grupos,dc=borja,dc=test
+</Location>
