@@ -1,0 +1,13 @@
+dn: uid=asmith,ou=Usuarios,dc=borja,dc=test
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Anna Smith
+sn: Smith
+uid: asmith
+uidNumber: 1002
+gidNumber: 3000
+homeDirectory: /home/asmith
+loginShell: /bin/bash
+mail: asmith@borja.test
+userPassword: {SSHA}ybPwC/5XEmQ9iEs0sAFpKkDBl2cdZafk
