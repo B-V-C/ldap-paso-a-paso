@@ -80,7 +80,7 @@ sudo apt update
 sudo apt install -y slapd ldap-utils
 ```
 
-`slapd` es el servidor de OpenLDAP (el proceso que atiende las peticiones) y `ldap-utils` trae las herramientas cliente: `ldapsearch`, `ldapadd`, `ldapmodify`, `ldapwhoami`... Durante la instalación pide la contraseña del administrador; puse `ldap`.
+`slapd` es el servidor de OpenLDAP (el proceso que atiende las peticiones) y `ldap-utils` trae las herramientas cliente: `ldapsearch`, `ldapadd`, `ldapmodify`, `ldapwhoami`... Durante la instalación pide la contraseña del administrador del directorio; puse la que indica el enunciado.
 
 ![Instalación de slapd](doc/img/02-slapd-instalado.png)
 
@@ -95,7 +95,7 @@ sudo dpkg-reconfigure slapd
 | Omitir la configuración del servidor OpenLDAP | No |
 | Nombre del dominio DNS | `borja.test` |
 | Nombre de la organización | `Empresa S.A.` |
-| Contraseña del administrador | `ldap` |
+| Contraseña del administrador | La del enunciado |
 | Eliminar la base de datos al purgar slapd | No |
 | Mover la base de datos antigua | Sí |
 
@@ -185,7 +185,7 @@ Commit: `feat(ldap): agregadas OUs y grupo posix webusers`.
 
 ### 5.1. Contraseña cifrada
 
-La contraseña del usuario no se guarda en claro, sino su hash. Lo generé con `slappasswd`, con la contraseña `secret`:
+La contraseña del usuario no se guarda en claro, sino su hash. Lo generé con `slappasswd`, con la contraseña de prueba que indica el enunciado:
 
 ```bash
 sudo slappasswd
@@ -233,7 +233,7 @@ Commit: `feat(ldap): añadido usuario jdoe con contraseña cifrada`. En el repos
 ldapwhoami -x -D "uid=jdoe,ou=Usuarios,dc=borja,dc=test" -W
 ```
 
-Con la contraseña `secret`:
+Con la contraseña correcta:
 
 ![ldapwhoami correcto](doc/img/09-ldapwhoami-ok.png)
 
@@ -272,7 +272,7 @@ userPassword: {SSHA}...
 - `organizationalRole` representa un rol, no una persona, así que no necesita apellido ni cuenta de Linux.
 - `simpleSecurityObject` es la clase que le permite tener `userPassword` para poder iniciar sesión.
 
-El hash lo generé con `slappasswd` y la contraseña `reader-secret`. La contraseña en claro no está en ningún fichero del repositorio.
+El hash lo generé con `slappasswd` y la contraseña que indica el enunciado. La contraseña en claro no está en ningún fichero del repositorio.
 
 ```bash
 ldapadd -x -D "cn=admin,dc=borja,dc=test" -W -f /vagrant/files/ldif/ldap-reader.ldif
@@ -408,7 +408,7 @@ Desde `negocio`, que tiene `curl`:
 curl -i -u jdoe http://192.168.57.7/privado/
 ```
 
-Con la contraseña `secret`:
+Con la contraseña correcta de `jdoe`:
 
 ![Acceso correcto](doc/img/16-curl-acceso-ok.png)
 
@@ -424,7 +424,7 @@ La misma prueba con una contraseña equivocada:
 
 ### 8.3. Usuario válido fuera del grupo
 
-El enunciado dice que un usuario LDAP válido que no pertenezca a `webusers` tampoco debe poder entrar. Para comprobarlo creé otro usuario, `asmith`, en `usuario_sin_grupo.ldif`: igual que `jdoe`, con la misma contraseña `secret`, pero con `gidNumber: 3000` y sin estar en el `memberUid` de `webusers`.
+El enunciado dice que un usuario LDAP válido que no pertenezca a `webusers` tampoco debe poder entrar. Para comprobarlo creé otro usuario, `asmith`, en `usuario_sin_grupo.ldif`: igual que `jdoe`, con la misma contraseña que `jdoe`, pero con `gidNumber: 3000` y sin estar en el `memberUid` de `webusers`.
 
 Su contraseña es correcta:
 
@@ -458,7 +458,7 @@ Apache hace las dos comprobaciones por separado: primero quién eres y después 
 ## 9. Seguridad
 
 - Esta práctica usa HTTP y LDAP sin TLS para centrarse en la integración, como indica el enunciado. Con autenticación básica, la contraseña viaja por la red solo codificada en Base64, no cifrada, igual que el *bind* de LDAP por el puerto 389. En producción habría que usar HTTPS y LDAPS o StartTLS.
-- En el repositorio no hay ninguna contraseña en claro: los LDIF solo tienen hashes `{SSHA}`, y la configuración de Apache se sube con un marcador en lugar de la contraseña de `ldap-reader`.
+- Ni en el repositorio ni en esta documentación hay contraseñas en claro: los LDIF solo tienen hashes `{SSHA}`, y la configuración de Apache se sube con un marcador en lugar de la contraseña de `ldap-reader`.
 - Apache no usa el administrador del directorio, sino una cuenta que solo consulta.
 
 ## 10. Conclusiones
